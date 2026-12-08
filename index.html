@@ -1,46 +1,383 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Device Failure Prediction AI</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      font-family: Arial, sans-serif;
-      background: #f4f7ff;
-      color: #172554;
-    }
-    main {
-      max-width: 650px;
-      margin: 20px;
-      padding: 40px;
-      text-align: center;
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 10px 35px #dbeafe;
-    }
-    h1 { color: #2563eb; }
-    p { line-height: 1.8; color: #475569; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Device Failure Prediction AI</h1>
-    <p>Intelligent Device Health Monitoring and Failure Prediction System</p>
-    <p>Monitor temperature, vibration and current to identify potential device faults.</p>
-    <p><strong>Technology:</strong> Java | Java Swing</p>
-    <p>Java Mini Project</p>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Device Failure Prediction AI</title>
 
-<a href="./DeviceFailurePredictionAI.jar" download
-   style="display:inline-block;padding:14px 24px;background:#2563eb;color:white;text-decoration:none;border-radius:10px;font-weight:bold;">
-   Download Java Application
-</a>
-  </main>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f8ff;
+  color: #172554;
+}
+
+header {
+  background: white;
+  padding: 22px 7%;
+  box-shadow: 0 2px 12px #dbeafe;
+}
+
+header h2 {
+  margin: 0;
+  color: #2563eb;
+}
+
+main {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.heading h1 {
+  color: #2563eb;
+}
+
+.heading p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.connection {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #dbeafe;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+button, select {
+  padding: 13px 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  margin: 8px;
+}
+
+button {
+  border: none;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+#disconnectBtn {
+  background: #dc2626;
+}
+
+#status {
+  margin-top: 12px;
+  font-weight: bold;
+  color: #64748b;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #dbeafe;
+  text-align: center;
+}
+
+.card h3 {
+  color: #475569;
+}
+
+.value {
+  font-size: 32px;
+  font-weight: bold;
+  color: #2563eb;
+  margin: 15px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>Device Failure Prediction AI</h2>
+</header>
+
+<main>
+
+  <section class="heading">
+    <h1>Device Health Monitoring Dashboard</h1>
+    <p>
+      Monitor temperature, vibration and current readings
+      from your ESP32 device in real time.
+    </p>
+  </section>
+
+  <section class="connection">
+    <h2>ESP32 Hardware Connection</h2>
+
+    <label for="baudRate">Baud Rate:</label>
+
+    <select id="baudRate">
+      <option value="115200">115200</option>
+      <option value="9600">9600</option>
+      <option value="57600">57600</option>
+    </select>
+
+    <br>
+
+    <button id="connectBtn" onclick="connectESP32()">
+      Connect ESP32
+    </button>
+
+    <button id="disconnectBtn" onclick="disconnectESP32()" disabled>
+      Disconnect
+    </button>
+
+    <div id="status">Not connected</div>
+  </section>
+
+  <section class="grid">
+
+    <div class="card">
+      <h3>Temperature</h3>
+      <div class="value" id="temperature">--</div>
+      <p>°C</p>
+    </div>
+
+    <div class="card">
+      <h3>Vibration</h3>
+      <div class="value" id="vibration">--</div>
+      <p>Sensor reading</p>
+    </div>
+
+    <div class="card">
+      <h3>Current</h3>
+      <div class="value" id="current">--</div>
+      <p>A</p>
+    </div>
+
+  </section>
+
+  <section class="connection" style="margin-top:25px">
+    <h3>Device Status</h3>
+    <p id="deviceStatus">Waiting for ESP32 readings</p>
+    <p id="lastUpdate">Last update: --</p>
+  </section>
+
+  <section class="connection">
+    <h2>Project Information</h2>
+    <p>AI-assisted device health monitoring and failure prediction system.</p>
+    <p><strong>Technology:</strong> Java, Java Swing, ESP32, Web Serial API</p>
+    <p>Project developed as a Java mini project.</p>
+  </section>
+
+</main>
+
+<footer>
+  Device Failure Prediction AI
+</footer>
+
+<script>
+let port = null;
+let reader = null;
+let keepReading = false;
+let readTask = null;
+
+const statusText = document.getElementById("status");
+const connectBtn = document.getElementById("connectBtn");
+const disconnectBtn = document.getElementById("disconnectBtn");
+
+function setStatus(message, color = "#64748b") {
+  statusText.textContent = message;
+  statusText.style.color = color;
+}
+
+async function connectESP32() {
+  if (!("serial" in navigator)) {
+    setStatus("Web Serial is not supported by this browser.", "#dc2626");
+    return;
+  }
+
+  try {
+    port = await navigator.serial.requestPort();
+
+    const baudRate = Number(document.getElementById("baudRate").value);
+
+    await port.open({ baudRate });
+
+    keepReading = true;
+    connectBtn.disabled = true;
+    disconnectBtn.disabled = false;
+
+    setStatus("ESP32 connected. Waiting for sensor data...", "#16a34a");
+
+    readTask = readESP32();
+
+  } catch (error) {
+    setStatus("Connection error: " + error.message, "#dc2626");
+    connectBtn.disabled = false;
+    disconnectBtn.disabled = true;
+  }
+}
+
+async function readESP32() {
+  let buffer = "";
+
+  try {
+    const decoder = new TextDecoder();
+
+    while (port && port.readable && keepReading) {
+      reader = port.readable.getReader();
+
+      try {
+        while (keepReading) {
+          const { value, done } = await reader.read();
+
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || "";
+
+          for (const line of lines) {
+            processSensorData(line.trim());
+          }
+        }
+      } finally {
+        reader.releaseLock();
+        reader = null;
+      }
+    }
+
+  } catch (error) {
+    if (keepReading) {
+      setStatus("Reading error: " + error.message, "#dc2626");
+    }
+  }
+}
+
+function processSensorData(line) {
+  if (!line) return;
+
+  try {
+    let data;
+
+    if (line.startsWith("{")) {
+      data = JSON.parse(line);
+    } else {
+      const values = line.split(",").map(Number);
+
+      if (values.length < 3 || values.slice(0, 3).some(v => !Number.isFinite(v))) {
+        return;
+      }
+
+      data = {
+        temperature: values[0],
+        vibration: values[1],
+        current: values[2]
+      };
+    }
+
+    const temperature =
+      data.temperature ?? data.temp;
+
+    const vibration =
+      data.vibration ?? data.vib;
+
+    const current =
+      data.current ?? data.amps;
+
+    if (
+      temperature === undefined ||
+      vibration === undefined ||
+      current === undefined ||
+      ![temperature, vibration, current].every(
+        v => Number.isFinite(Number(v))
+      )
+    ) {
+      return;
+    }
+
+    document.getElementById("temperature").textContent =
+      Number(temperature).toFixed(1);
+
+    document.getElementById("vibration").textContent =
+      Number(vibration).toFixed(2);
+
+    document.getElementById("current").textContent =
+      Number(current).toFixed(2);
+
+    document.getElementById("deviceStatus").textContent =
+      "Receiving live ESP32 sensor data";
+
+    document.getElementById("lastUpdate").textContent =
+      "Last update: " + new Date().toLocaleTimeString();
+
+    setStatus("ESP32 connected - Live data received", "#16a34a");
+
+  } catch (error) {
+    console.error("Invalid sensor data:", line);
+  }
+}
+
+async function disconnectESP32() {
+  keepReading = false;
+
+  try {
+    if (reader) {
+      await reader.cancel();
+    }
+
+    if (readTask) {
+      await readTask;
+    }
+
+    if (port) {
+      await port.close();
+    }
+
+  } catch (error) {
+    console.error("Disconnect error:", error);
+  }
+
+  reader = null;
+  port = null;
+  readTask = null;
+
+  connectBtn.disabled = false;
+  disconnectBtn.disabled = true;
+
+  setStatus("ESP32 disconnected", "#dc2626");
+
+  document.getElementById("deviceStatus").textContent =
+    "Waiting for ESP32 readings";
+}
+</script>
+
 </body>
 </html>
